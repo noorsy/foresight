@@ -9,14 +9,24 @@ It is a skill for Claude Code. You chat, and everything runs on your own compute
 
 For every new record: a chance from 0 to 100%, a band and the main reasons.
 
+**The example below is from a debt collection dataset**, where the question is "how likely is this
+account to pay?". The accounts are made up.
+
 | Account | Chance | Band | Main reasons |
 |---|---|---|---|
 | C001296 | 73% | High | Reached 3 times in 30 days · 1 promise kept |
 | C000297 | 19% | Medium | Reached 3 times in 30 days · 5 payments in the last year |
 | C001481 | 3% | Very low | 183 days past due · no payments in 90 days |
 
-It works for any question of the form "how likely is this to happen?": an account paying, a lead
-converting, a customer leaving.
+Collections is only the example. It works the same way for any "how likely is this to happen?"
+question, with your own columns:
+
+| Your records | The question |
+|---|---|
+| Accounts in collections | How likely is this account to pay? |
+| Sales leads | How likely is this lead to become a customer? |
+| Customers | How likely is this customer to leave? |
+| Loan applications | How likely is this loan to go unpaid? |
 
 ## Install
 
@@ -48,7 +58,8 @@ The first run downloads about 1 GB of libraries and takes a few minutes.
 
 ## Try it with the sample records
 
-The [`samples`](samples) folder has made-up debt collection accounts. No real people.
+The [`samples`](samples) folder has the debt collection example: made-up accounts, no real people.
+Your own file does not need these columns.
 
 | File | What it is |
 |---|---|
