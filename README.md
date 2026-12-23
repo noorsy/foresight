@@ -86,12 +86,18 @@ Each thing you predict gets a folder in `~/foresight-projects/`. Put new results
 Your files are read by scripts on your computer. Claude sees the column names and up to 20 sample
 rows, unless you tell it to look at the column names only.
 
-## Limits
+## What it cannot do yet
 
-- It predicts things that either happen or do not. It does not predict amounts or pick between
-  several categories yet.
-- It has been tried on made-up data only. Check the test result on your own data before relying on it.
-- It does not apply contact rules such as do-not-call lists.
+- **It answers "how likely?" questions only.** For example, how likely an account is to pay. It
+  cannot yet predict how much they will pay, or choose between several results such as paid in
+  full, part paid or refused.
+- **It reads tables, not conversations.** It cannot read notes, chat messages or call recordings by
+  itself. To use what was said on a call, first add it to your file as a column, for example
+  "promised to pay: yes".
+- **It has only been tried on made-up data.** Before you rely on it, look at the test it shows you
+  on your own records.
+- **It does not know your calling rules.** It will score an account that is on a do-not-call list.
+  Remove those from the list yourself.
 
 ## Other ways to install
 
