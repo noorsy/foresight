@@ -41,18 +41,24 @@ You also need [uv](https://docs.astral.sh/uv/). On a Mac, run `brew install libo
 
 ## Use it
 
-Type `/foresight:foresight`, or just ask:
+Type `/foresight:foresight`, or just ask in your own words. There are three steps.
 
-> Score my new accounts using this file of past accounts: ~/Downloads/past_accounts.csv
+**1. Set up your training data.** This is your file of past records, where you already know what
+happened.
 
-It then asks you a few questions, one at a time:
+> Set up my training data from ~/Downloads/past_accounts.csv
 
-1. What is this file, and what do you want to predict?
-2. Which columns matter? It suggests a 0 to 10 rating for each, and you can change them.
-3. Where are the new records to score?
+It asks what the file is and what you want to predict, then suggests a 0 to 10 rating for each
+column, which you can change. Then it learns and tests itself: it studies the oldest 80% of your
+records, scores the newest 20% without looking at their results, and shows you how close it was.
 
-Before scoring, it tests itself: it learns from the oldest 80% of your past records, scores the
-newest 20% without looking at their results, and shows you how close it was.
+**2. Score your new records.** These are the records where you do not know the result yet.
+
+> Score the new accounts in ~/Downloads/new_accounts.csv
+
+**3. Keep it learning.** When results come in, add them and it learns again.
+
+> Add ~/Downloads/december_results.csv to my training data and update
 
 The first run downloads about 1 GB of libraries and takes a few minutes.
 
