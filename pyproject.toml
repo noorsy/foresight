@@ -1,0 +1,6 @@
+[project]
+name = "foresight"
+version = "0.1.0"
+description = "Chat with Claude Code to predict an outcome from past records, using AutoGluon"
+requires-python = ">=3.12,<3.13"
+dependencies = ["autogluon.tabular[catboost,lightgbm,xgboost]>=1.4", "pandas>=2.2"]

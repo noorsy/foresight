@@ -1,0 +1,9 @@
+.venv/
+models/
+sample/data/
+__pycache__/
+*.pyc
+catboost_info/
+AutogluonModels/
+projects/
+.DS_Store
