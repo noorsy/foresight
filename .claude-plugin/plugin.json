@@ -1,0 +1,10 @@
+{
+  "name": "foresight",
+  "description": "Score new records with the chance of an outcome (who will pay, convert, leave) by learning from past records. Runs locally with AutoGluon.",
+  "skills": [
+    "."
+  ],
+  "author": {
+    "name": "noorsy"
+  }
+}

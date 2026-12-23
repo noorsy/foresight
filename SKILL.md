@@ -7,8 +7,9 @@ trigger: /foresight
 # Foresight: predict an outcome from past records, by chatting
 
 The user gives a file of past records. You learn from it and score new records. Everything runs on
-this machine through the scripts in `~/.claude/skills/foresight/tools/` (AutoGluon). Do not build an app,
-a database or a UI. If `~/.claude/skills/foresight/tools` is missing, say the skill is not fully installed and stop.
+this machine through the scripts in `${CLAUDE_SKILL_DIR}/tools/` (AutoGluon). That path is the folder
+this file is in; if it shows here unreplaced, use the folder holding this SKILL.md. Do not build an app,
+a database or a UI. If `${CLAUDE_SKILL_DIR}/tools` is missing, say the skill is not fully installed and stop.
 The first run downloads the libraries and can take a few minutes; say so.
 
 ## How to talk
@@ -52,7 +53,7 @@ baseline to beat).
 `~/foresight-projects/<name>/`. Copy (never move) their file into its `history/` folder,
 then run the first update:
 
-`uv run --project ~/.claude/skills/foresight python ~/.claude/skills/foresight/tools/update.py --project ~/foresight-projects/<name> --target <outcome> --id <id> --date <date> --drop <columns rated 0> --baseline <column>:asc|desc [--value <amount column>] [--size <size column for new records>]`
+`uv run --project ${CLAUDE_SKILL_DIR} python ${CLAUDE_SKILL_DIR}/tools/update.py --project ~/foresight-projects/<name> --target <outcome> --id <id> --date <date> --drop <columns rated 0> --baseline <column>:asc|desc [--value <amount column>] [--size <size column for new records>]`
 
 **6. Report the exam.** The oldest 80% of records taught the model. The newest 20% were hidden, then
 scored without their outcome, and the scores were compared with what really happened. Report:
@@ -66,7 +67,7 @@ If the exam is weak, say so and say what data would help.
 **7. Tell them how it keeps learning.** New records with their outcome go into
 `~/foresight-projects/<name>/history/` as CSV files with the same columns (a new export
 each week is fine; a record that appears twice keeps its newest row). Then they say "update
-<name>" and you run `uv run --project ~/.claude/skills/foresight python ~/.claude/skills/foresight/tools/update.py --project ~/foresight-projects/<name>`. It trains
+<name>" and you run `uv run --project ${CLAUDE_SKILL_DIR} python ${CLAUDE_SKILL_DIR}/tools/update.py --project ~/foresight-projects/<name>`. It trains
 again on everything, sits the same kind of exam, and switches to the new model only if it is at
 least as good as the one in use. Report which model is in use and why. If the result lists new columns now used, name them and ask
 whether any should be left out; if so, run the update again with the full `--drop` list.
@@ -87,8 +88,8 @@ tool reports columns missing from the file, tell the user which.
 
 With a log of past contact attempts (hour of attempt, whether someone was reached, joined to the
 record's columns), train a second model with
-`uv run --project ~/.claude/skills/foresight python ~/.claude/skills/foresight/tools/train.py --data <attempts> --target <reached column> --date <attempt time> --id <id> --drop <cols> --out ~/foresight-projects/<name>/models/reach`
-and score with `uv run --project ~/.claude/skills/foresight python ~/.claude/skills/foresight/tools/score.py --model <project>/models/<version in use> --data <file> --out <scores.csv> --reach <project>/models/reach`.
+`uv run --project ${CLAUDE_SKILL_DIR} python ${CLAUDE_SKILL_DIR}/tools/train.py --data <attempts> --target <reached column> --date <attempt time> --id <id> --drop <cols> --out ~/foresight-projects/<name>/models/reach`
+and score with `uv run --project ${CLAUDE_SKILL_DIR} python ${CLAUDE_SKILL_DIR}/tools/score.py --model <project>/models/<version in use> --data <file> --out <scores.csv> --reach <project>/models/reach`.
 
 ## Limits to state when relevant
 
@@ -97,6 +98,9 @@ and score with `uv run --project ~/.claude/skills/foresight python ~/.claude/ski
 - The reasons shown per record are a close guide, not an exact account.
 - It does not apply contact rules (do-not-call, call caps).
 
-To try it without real data: `uv run --project ~/.claude/skills/foresight python ~/.claude/skills/foresight/sample/make.py`
-writes made-up debt collection files (`history.csv`, `new_accounts.csv`, `call_attempts.csv`) to
-`~/.claude/skills/foresight/sample/data/`.
+Sample files, all made up: `${CLAUDE_SKILL_DIR}/samples/past_accounts.csv` (10,000 past debt
+collection accounts with a `paid` column) and `${CLAUDE_SKILL_DIR}/samples/new_accounts.csv` (1,500
+to score). When the user asks to try the sample, run the full conversation on these, in a project
+named `sample-accounts`. For a sample contact log too, run
+`uv run --project ${CLAUDE_SKILL_DIR} python ${CLAUDE_SKILL_DIR}/sample/make.py`, which writes
+`call_attempts.csv` and more to `${CLAUDE_SKILL_DIR}/sample/data/`.

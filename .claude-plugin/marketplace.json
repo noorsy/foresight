@@ -1,0 +1,12 @@
+{
+  "name": "foresight",
+  "owner": { "name": "noorsy" },
+  "description": "Foresight: score new records with the chance of an outcome, by learning from past records",
+  "plugins": [
+    {
+      "name": "foresight",
+      "source": "./",
+      "description": "Score new records with the chance of an outcome (who will pay, convert, leave) by learning from past records. Runs locally with AutoGluon."
+    }
+  ]
+}

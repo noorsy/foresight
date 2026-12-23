@@ -1,10 +1,13 @@
 # Foresight
 
-A Claude Code skill that scores new records by learning from past ones. Give it past records where
-you know what happened, and it gives every new record a chance from 0 to 100%, a band (High, Medium,
-Low, Very low) and the main reasons behind the score.
+Give it past records where you know what happened. It learns from them and scores your new
+records, so you know which ones to work first.
 
-Examples: how likely each account is to pay, each lead to convert, each customer to leave.
+It is a skill for Claude Code. You chat, and everything runs on your own computer.
+
+## What you get
+
+For every new record: a chance from 0 to 100%, a band and the main reasons.
 
 | Account | Chance | Band | Main reasons |
 |---|---|---|---|
@@ -12,72 +15,90 @@ Examples: how likely each account is to pay, each lead to convert, each customer
 | C000297 | 19% | Medium | Reached 3 times in 30 days · 5 payments in the last year |
 | C001481 | 3% | Very low | 183 days past due · no payments in 90 days |
 
-You chat; the work runs on your own machine with [AutoGluon](https://auto.gluon.ai). Your data files
-are read by local scripts, not sent through the chat. Claude looks at the column names and up to 20
-sample rows unless you tell it not to.
-
-## What it does
-
-1. Asks what your file is and what you want to predict.
-2. Checks that the outcome is in the file and that there is enough history.
-3. Suggests a 0 to 10 rating for each column and lets you change it. 0 leaves a column out.
-4. Trains on the oldest 80% of records and tests on the newest 20%, with their outcome hidden.
-5. Reports how the scores compare with what really happened.
-6. Scores your new records, best first: chance, band, main reasons.
-7. Keeps learning. Drop new results into a folder and say "update".
+It works for any question of the form "how likely is this to happen?": an account paying, a lead
+converting, a customer leaving.
 
 ## Install
 
-Needs [uv](https://docs.astral.sh/uv/) and Claude Code. On a Mac, also `brew install libomp`.
+In Claude Code, type:
+
+```
+/plugin marketplace add noorsy/foresight
+/plugin install foresight@foresight
+```
+
+You also need [uv](https://docs.astral.sh/uv/). On a Mac, run `brew install libomp` once.
+
+## Use it
+
+Type `/foresight:foresight`, or just ask:
+
+> Score my new accounts using this file of past accounts: ~/Downloads/past_accounts.csv
+
+It then asks you a few questions, one at a time:
+
+1. What is this file, and what do you want to predict?
+2. Which columns matter? It suggests a 0 to 10 rating for each, and you can change them.
+3. Where are the new records to score?
+
+Before scoring, it tests itself: it learns from the oldest 80% of your past records, scores the
+newest 20% without looking at their results, and shows you how close it was.
+
+The first run downloads about 1 GB of libraries and takes a few minutes.
+
+## Try it with the sample records
+
+The [`samples`](samples) folder has made-up debt collection accounts. No real people.
+
+| File | What it is |
+|---|---|
+| [`past_accounts.csv`](samples/past_accounts.csv) | 10,000 past accounts, with a `paid` column (1 = paid, 0 = did not) |
+| [`new_accounts.csv`](samples/new_accounts.csv) | 1,500 new accounts to score, with no `paid` column |
+
+A few columns from the past accounts:
+
+| account_id | debt_type | balance | dpd | payments_last_90d | promises_kept | paid |
+|---|---|---|---|---|---|---|
+| A005876 | Utility | 5012.56 | 354 | 0 | 0 | 0 |
+| A006555 | Personal loan | 756.96 | 34 | 0 | 0 | 1 |
+| A001448 | Personal loan | 119.72 | 65 | 0 | 0 | 0 |
+
+To try it, ask: "Run Foresight on the sample accounts."
+
+## Your own file
+
+A CSV with one row per record.
+
+- **Must have:** a column that says what happened (yes/no or 1/0), and at least 500 records, with
+  50 or more of each result.
+- **Good to have:** an id column and a date column.
+- **Everything else:** optional. More columns and more records usually help.
+
+Names, phone numbers and similar columns can stay in the file. They are left out of the model.
+
+## Keeping it up to date
+
+Each thing you predict gets a folder in `~/foresight-projects/`. Put new results into its
+`history` folder, put records to score into `to_score`, and say "update". Scores appear in `scores`.
+
+## Privacy
+
+Your files are read by scripts on your computer. Claude sees the column names and up to 20 sample
+rows, unless you tell it to look at the column names only.
+
+## Limits
+
+- It predicts things that either happen or do not. It does not predict amounts or pick between
+  several categories yet.
+- It has been tried on made-up data only. Check the test result on your own data before relying on it.
+- It does not apply contact rules such as do-not-call lists.
+
+## Other ways to install
 
 ```bash
 git clone https://github.com/noorsy/foresight ~/.claude/skills/foresight
 ```
 
-Start a new Claude Code session and type `/foresight`. The first run downloads the libraries
-(about 1 GB) and takes a few minutes.
+Then start a new session and type `/foresight`. Use one install route, not both.
 
-## Where your files go
-
-Each thing you predict gets a folder under `~/foresight-projects/<name>/`:
-
-| Folder | Contents |
-|---|---|
-| `history/` | CSV files of past records with the outcome |
-| `to_score/` | CSV files of records without the outcome |
-| `scores/` | One scores file per file in `to_score/` |
-| `models/` | Model versions |
-
-## Your file
-
-A CSV with one row per record. It needs a column saying whether the outcome happened (yes/no, 1/0) and at least 500 records, with 50
-or more of each result. An id column and a date column are recommended. Everything else is optional.
-
-## Try it with made-up data
-
-```bash
-cd ~/.claude/skills/foresight
-uv run python sample/make.py
-```
-
-This writes made-up debt collection files to `sample/data/`. Give `/foresight` the path to
-`history.csv`.
-
-## Limits
-
-- The thing you predict must be something that either happened or did not (paid, converted, left).
-  Amounts and multi-way categories are not supported yet.
-- Text and audio must be turned into columns first.
-- Expected value is for ordering records, not a forecast of money.
-- It has been tried on made-up data only. Check the exam result on your own data before relying on it.
-- It does not apply contact rules such as do-not-call lists.
-
-## Without the chat
-
-```bash
-uv run python tools/update.py --help
-```
-
-## License
-
-MIT
+MIT license. Built on [AutoGluon](https://auto.gluon.ai).
