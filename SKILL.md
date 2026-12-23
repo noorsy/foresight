@@ -1,6 +1,6 @@
 ---
 name: foresight
-description: Predict a yes/no outcome for new records by learning from past records with a known result (propensity to pay, promise to pay, lead conversion, churn, risk). Use when the user gives a CSV of past records and wants new ones scored, asks "who is most likely to...", says "update <project>", or types /foresight. Asks what the file is and what to predict, checks the outcome is in the file, suggests column ratings, trains with an 80/20 exam, keeps learning from a local folder. Data files never pass through the chat.
+description: Score new records with the chance (0 to 100%) of an outcome, by learning from past records with a known result (propensity to pay, promise to pay, lead conversion, churn, risk). Use when the user gives a CSV of past records and wants new ones scored, asks "who is most likely to...", says "update <project>", or types /foresight. Asks what the file is and what to predict, checks the outcome is in the file, suggests column ratings, trains with an 80/20 exam, keeps learning from a local folder. Data files never pass through the chat.
 trigger: /foresight
 ---
 
