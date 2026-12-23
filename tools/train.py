@@ -88,13 +88,15 @@ def main():
     split = "newest 20% by " + a.date if a.date else "random 20% (no date column given)"
     df = df.sort_values(a.date).reset_index(drop=True) if a.date else df.sample(frac=1, random_state=7).reset_index(drop=True)
     # Excluded columns must really be excluded: match names ignoring case and spaces, and stop if one is not found.
-    by_norm = {str(c).strip().casefold(): c for c in df.columns}
+    by_norm = {}
+    for c in df.columns:   # "Age" and "age " are the same name here: excluding one excludes both
+        by_norm.setdefault(str(c).strip().casefold(), []).append(c)
     asked = [c.strip() for c in a.drop.split(",") if c.strip()]
     unmatched = [c for c in asked if c.casefold() not in by_norm]
     if unmatched:
         raise SystemExit(f"Columns to exclude were not found in the data: {', '.join(unmatched)}. "
                          f"Columns in the data: {', '.join(map(str, df.columns))}")
-    dropped = {by_norm[c.casefold()]: "you excluded it" for c in asked}
+    dropped = {col: "you excluded it" for c in asked for col in by_norm[c.casefold()]}
     for c in (a.id, a.date, a.value):
         if c and c in df.columns:
             dropped.setdefault(c, "id, date or result column")
