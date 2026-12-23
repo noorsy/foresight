@@ -68,7 +68,8 @@ If the exam is weak, say so and say what data would help.
 each week is fine; a record that appears twice keeps its newest row). Then they say "update
 <name>" and you run `uv run --project ~/.claude/skills/foresight python ~/.claude/skills/foresight/tools/update.py --project ~/foresight-projects/<name>`. It trains
 again on everything, sits the same kind of exam, and switches to the new model only if it is at
-least as good as the one in use. Report which model is in use and why.
+least as good as the one in use. Report which model is in use and why. If the result lists new columns now used, name them and ask
+whether any should be left out; if so, run the update again with the full `--drop` list.
 
 **8. Ask for the records to score.** Ask for the file of records where the outcome is not known yet.
 Copy it into `to_score/` and run the same update command. Each file gets

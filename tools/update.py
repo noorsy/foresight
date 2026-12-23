@@ -80,6 +80,11 @@ def main():
             args += ["--compare-to", proj / "models" / cfg["current"]]
         rep = run("train.py", *args)
         cmp = rep.get("compare")
+        new_cols = []
+        if cfg.get("current"):
+            prev = json.loads((proj / "models" / cfg["current"] / "report.json").read_text())
+            seen = set(prev.get("columns_used", [])) | set(prev.get("columns_left_out", {}))
+            new_cols = [c for c in json.loads((mdir / "report.json").read_text()).get("columns_used", []) if c not in seen]
         use = cmp is None or cmp["verdict"] == "use the new model"
         cfg["versions"].append({"version": f"v{n}", "rows": rep["rows"], "top20_finds": rep["top20_finds"], "auc": rep["auc"]})
         if use:
@@ -90,7 +95,7 @@ def main():
                            "top20_finds": rep["top20_finds"], "baseline_top20_finds": rep.get("baseline_top20_finds"),
                            "top20_value": rep.get("top20_value"), "baseline_top20_value": rep.get("baseline_top20_value"),
                            "bands": rep["bands"], "what_drives_it": rep["what_drives_it"][:6], "columns_left_out": rep["columns_left_out"],
-                           "compared_with_model_in_use": cmp, "model_in_use": cfg["current"]}
+                           "new_columns_now_used": new_cols, "compared_with_model_in_use": cmp, "model_in_use": cfg["current"]}
     else:
         out["training"] = f"History unchanged; still using {cfg['current']}."
     cfg_path.write_text(json.dumps(cfg, indent=2))

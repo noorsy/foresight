@@ -75,6 +75,10 @@ def main():
     cols = rep["columns_used"]
     missing = [c for c in cols if c not in df.columns]
     pred = TabularPredictor.load(str(Path(a.model) / "final"), verbosity=0)
+    # A stray text value in a number column (for example "N/A") becomes empty instead of stopping the run.
+    for c in pred.feature_metadata_in.get_features(valid_raw_types=["int", "float"]):
+        if c in df.columns and df[c].dtype == object:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
     p = pred.predict_proba(df.reindex(columns=cols))[1].values
     c = rep["band_cutoffs"]
     band = np.select([p >= c[0], p >= c[1], p >= c[2]], ["High", "Medium", "Low"], "Very low")
@@ -90,7 +94,7 @@ def main():
         notes.append(f"reasons unavailable: {type(e).__name__}")
     sort = "chance"
     if a.size and a.size in df.columns:
-        out[a.size] = df[a.size].values
+        out[a.size] = pd.to_numeric(df[a.size], errors="coerce").values
         out["expected_value"] = np.round(p * pd.to_numeric(df[a.size], errors="coerce").fillna(0).values, 2)
         sort = "expected_value"
     if a.reach:
@@ -108,6 +112,13 @@ def main():
             out["best_time"] = [window(hours[i]) for i in idx]
             out["chance_to_reach"] = np.round(two[np.arange(len(df)), idx], 4)
     out = out.sort_values(sort, ascending=False)
+    # Spreadsheets run cells that start with = + - @ as formulas. Put a quote in front of such text.
+    risky = ("=", "+", "-", "@", "\t", "\r")
+    safe = lambda v: "'" + v if isinstance(v, str) and v.startswith(risky) else v
+    for c in out.columns:
+        if out[c].dtype == object:
+            out[c] = out[c].map(safe)
+    out.columns = [safe(str(c)) for c in out.columns]
     out.to_csv(a.out, index=False)
     print(json.dumps({"scored": len(out), "by_band": out["band"].value_counts().to_dict(), "ordered_by": sort,
                       "columns": list(out.columns), "columns_missing_from_file": missing, "notes": notes, "wrote": a.out}, indent=2))
